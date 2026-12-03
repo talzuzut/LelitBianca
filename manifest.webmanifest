@@ -1,0 +1,14 @@
+{
+  "name": "Bianca × Canopy shot profiler",
+  "short_name": "Bianca",
+  "description": "Shot profiles for the Lelit Bianca V3, driven by Canopy AG (67–95).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121518",
+  "theme_color": "#121518",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
