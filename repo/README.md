@@ -1,6 +1,6 @@
 # Bianca × Canopy shot profiler
 
-A single-page web app that turns a Canopy bag's AG number (67–95) into an espresso recipe and paddle plan for the Lelit Bianca V3. It runs fully in the browser, with no build step and no dependencies.
+A single-page web app that turns a Canopy bag's AG number (67–95) and a chosen recipe style (spring lever, blooming, allongé, turbo, Slayer-style, classic flat) into an espresso recipe and paddle plan for the Lelit Bianca V3. It runs fully in the browser, with no build step and no dependencies.
 
 ## Run it on your iPhone
 
@@ -22,7 +22,7 @@ It opens full-screen like an app and works offline after the first load.
 
 ## Updating
 
-Edit `index.html`, then change `CACHE` in `sw.js` (for example to `bianca-profiler-v5-2`). Phones then pick up the new version the next time they open the app online.
+Edit `index.html`, then change `CACHE` in `sw.js` (for example to `bianca-profiler-v6-1`). Phones then pick up the new version the next time they open the app online.
 
 ## Notes
 
