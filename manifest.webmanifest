@@ -1,7 +1,7 @@
 {
   "name": "Bianca × Canopy shot profiler",
   "short_name": "Bianca",
-  "description": "Shot profiles for the Lelit Bianca V3, driven by Canopy AG (67–95).",
+  "description": "Paddle recipes for the Lelit Bianca V3, picked by Canopy series and AG.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
