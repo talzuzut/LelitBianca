@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bianca" />
-  <meta name="theme-color" content="#E7EAEC" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#121518" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" id="themeMetaLight" content="#E7EAEC" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" id="themeMetaDark" content="#121518" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" href="icons/icon-180.png" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -16,499 +16,332 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet" />
   <title>Bianca × Canopy</title>
-  <style>
-    /* Tokens: brushed steel + walnut (light), graphite + walnut (dark).
-       --roast follows the selected Canopy series. */
-    :root {
-      color-scheme: light dark;
-      --bg: #E7EAEC; --surface: #F6F7F8; --raised: #FFFFFF; --sunk: #DCE0E3;
-      --ink: #16191C; --ink-2: #3A4148; --muted: #616B75; --line: #CBD1D6; --grid: #DCE0E4;
-      --walnut: #6E4024; --walnut-soft: rgba(110, 64, 36, 0.10);
-      --go: #24734A; --stop: #B3302A; --warn: #8A5D00; --warn-soft: rgba(176, 120, 0, 0.12);
-      --roast: #8F9AA4;
-      --roast-ink: color-mix(in oklab, var(--roast) 70%, var(--ink));
-      --roast-soft: color-mix(in oklab, var(--roast) 14%, transparent);
-      --shadow: 0 1px 0 rgba(255,255,255,0.8) inset, 0 1px 2px rgba(22,25,28,0.06);
-      --font: "Barlow", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      --font-num: "Barlow Semi Condensed", "Barlow", -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-      --r-lg: 18px; --r-md: 12px; --r-sm: 8px; --nav-h: 62px;
-      box-sizing: border-box;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --bg: #121518; --surface: #1A1E22; --raised: #22272C; --sunk: #0D1013;
-        --ink: #ECEFF1; --ink-2: #C2C9CF; --muted: #8F9AA4; --line: #2D343A; --grid: #252B31;
-        --walnut: #CF9566; --walnut-soft: rgba(207, 149, 102, 0.12);
-        --go: #5CC68B; --stop: #F06A5F; --warn: #E9B44C; --warn-soft: rgba(233, 180, 76, 0.12);
-        --roast-ink: color-mix(in oklab, var(--roast) 82%, var(--ink));
-        --roast-soft: color-mix(in oklab, var(--roast) 18%, transparent);
-        --shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 1px 2px rgba(0,0,0,0.3);
-      }
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #121518; --surface: #1A1E22; --raised: #22272C; --sunk: #0D1013;
-      --ink: #ECEFF1; --ink-2: #C2C9CF; --muted: #8F9AA4; --line: #2D343A; --grid: #252B31;
-      --walnut: #CF9566; --walnut-soft: rgba(207, 149, 102, 0.12);
-      --go: #5CC68B; --stop: #F06A5F; --warn: #E9B44C; --warn-soft: rgba(233, 180, 76, 0.12);
-      --roast-ink: color-mix(in oklab, var(--roast) 82%, var(--ink));
-      --roast-soft: color-mix(in oklab, var(--roast) 18%, transparent);
-      --shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 1px 2px rgba(0,0,0,0.3);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; }
-    html.booting .shell, html.booting .nav { visibility: hidden; }
-    html, body { background: var(--bg); color: var(--ink); }
-    body {
-      font-family: var(--font); font-size: 15px; line-height: 1.45;
-      -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
-      padding: 10px 12px calc(var(--nav-h) + 92px); min-height: 100%;
-    }
-    body.live-open { overflow: hidden; }
-    body::before { content: ""; position: fixed; inset: 0 0 auto; z-index: 30; height: env(safe-area-inset-top, 0px); background: var(--bg); }
-    button, input { font: inherit; color: inherit; }
-    button { cursor: pointer; border: 0; background: none; }
-    button:disabled { opacity: 0.4; cursor: default; }
-    :focus-visible { outline: 2px solid var(--roast-ink); outline-offset: 2px; border-radius: 6px; }
-    [hidden] { display: none !important; }
-    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-
-    .shell { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 16px; }
-    .card h2 { font-size: 17px; font-weight: 700; }
-    .sub { font-size: 13px; color: var(--muted); }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-
-    /* ---------- Top bar ---------- */
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 2px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-family: var(--font-num); font-size: 21px; font-weight: 700; line-height: 1.1; }
-    .brand p { font-size: 12.5px; color: var(--muted); }
-    .top-actions { display: flex; gap: 6px; }
-    .icon-btn { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--muted); flex-shrink: 0; }
-    .icon-btn svg { width: 18px; height: 18px; }
-    .icon-btn.on { color: var(--walnut); border-color: var(--walnut); background: var(--walnut-soft); }
-
-    /* ---------- Coffee: series tiles ---------- */
-    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .tile {
-      position: relative; text-align: left; padding: 10px 10px 9px; border-radius: 14px;
-      background: var(--raised); border: 1px solid var(--line); min-height: 76px;
-      display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; overflow: hidden;
-    }
-    .tile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 28px; background: var(--c); opacity: 0.9; }
-    .tile b { font-size: 15px; font-weight: 700; position: relative; }
-    .tile span { font-family: var(--font-num); font-size: 13px; color: var(--muted); font-weight: 600; position: relative; }
-    .tile[aria-checked="true"] { border-color: var(--c); box-shadow: inset 0 0 0 2px var(--c); background: color-mix(in oklab, var(--c) 10%, var(--raised)); }
-    .tile[aria-checked="true"]::before { height: 34px; }
-    .pick-hint { margin-top: 12px; font-size: 14px; color: var(--muted); text-align: center; }
-
-    .coffee-row { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin-top: 14px; }
-    .ag-step { display: flex; align-items: center; gap: 4px; background: var(--sunk); border-radius: 999px; padding: 3px; }
-    .round-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--raised); font-family: var(--font-num); font-size: 22px; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
-    .ag-read { min-width: 64px; text-align: center; line-height: 1; }
-    .ag-read b { font-family: var(--font-num); font-size: 24px; font-weight: 700; display: block; }
-    .ag-read span { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-    .ag-track { position: relative; height: 4px; border-radius: 999px; margin: 12px 4px 2px; background: linear-gradient(90deg, color-mix(in oklab, var(--roast) 55%, #3b2416), var(--roast)); }
-    .ag-track i { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--raised); border: 3px solid var(--roast-ink); transform: translate(-50%, -50%); transition: left .2s ease; }
-    .ag-track-labels { display: flex; justify-content: space-between; font-family: var(--font-num); font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
-
-    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--sunk); padding: 3px; border-radius: 10px; }
-    .seg-btn { height: 38px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; padding: 0 8px; }
-    .seg-btn[aria-checked="true"] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
-    .seg.small .seg-btn { height: 32px; font-size: 13px; }
-
-    /* ---------- Recipe cards (scroll-snap row) ---------- */
-    .rcards { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -12px; padding: 0 12px 2px; scrollbar-width: none; }
-    .rcards::-webkit-scrollbar { display: none; }
-    .rcard {
-      flex: 0 0 calc((100% - 16px) / 2.3); min-width: 150px; scroll-snap-align: start;
-      text-align: left; padding: 12px; border-radius: 14px; background: var(--surface);
-      border: 1px solid var(--line); box-shadow: var(--shadow); position: relative;
-    }
-    .rcard b { display: block; font-size: 15.5px; font-weight: 700; }
-    .rcard span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
-    .rcard .best { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--roast-ink); }
-    .rcard[aria-checked="true"] { border-color: var(--roast-ink); background: var(--roast-soft); box-shadow: inset 0 0 0 1px var(--roast-ink); }
-    .empty-state { padding: 18px 16px; border-radius: var(--r-lg); border: 1px dashed var(--line); color: var(--ink-2); font-size: 14.5px; text-align: center; }
-
-    /* ---------- Recipe plate (the hero) ---------- */
-    .plate { padding: 0; overflow: hidden; }
-    .plate-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
-    .plate-top h2 { font-family: var(--font-num); font-size: 22px; font-weight: 700; line-height: 1.1; }
-    .plate-actions { display: flex; align-items: center; gap: 6px; }
-    .chip { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: var(--raised); white-space: nowrap; }
-    .chip.warn { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
-    .readouts { display: grid; grid-template-columns: 1fr 1fr; }
-    .ro { padding: 12px 16px 13px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
-    .ro:nth-child(2n) { border-right: 0; }
-    .ro-k { font-size: 12.5px; color: var(--muted); display: block; }
-    .ro-v { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 32px; font-weight: 700; line-height: 1.05; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ro-v small { font-size: 16px; font-weight: 600; color: var(--muted); margin-left: 1px; }
-    .ro-v .arrow { color: var(--muted); font-weight: 500; font-size: 20px; margin: 0 2px; }
-    .ro-v.text { font-size: 24px; line-height: 1.25; }
-    .ro-s { font-size: 12.5px; color: var(--ink-2); display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .plate-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px 4px; }
-    .plate-bar .seg { width: 170px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; border: 1px solid var(--line); background: var(--raised); }
-    .btn.small { height: 34px; padding: 0 13px; font-size: 13px; }
-    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-    .btn.block { width: 100%; height: 48px; font-size: 15.5px; }
-    .btn.danger { color: var(--stop); }
-
-    .steps { list-style: none; padding: 4px 10px 10px; }
-    .step { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: start; padding: 10px 6px; }
-    .step + .step { border-top: 1px solid var(--line); }
-    .step-n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; font-family: var(--font-num); font-weight: 700; font-size: 14px; text-shadow: 0 1px 1px rgba(0,0,0,0.35); }
-    .step-a { font-size: 15px; font-weight: 600; line-height: 1.35; }
-    .step-c { font-size: 13px; color: var(--muted); margin-top: 1px; }
-    .step-t { font-family: var(--font-num); font-size: 13px; color: var(--muted); white-space: nowrap; padding-top: 3px; }
-
-    .graph-wrap { padding: 4px 8px 12px; }
-    #graph { display: block; width: 100%; height: auto; }
-    .g-grid { stroke: var(--grid); stroke-width: 1; }
-    .g-axis { fill: var(--muted); font-family: var(--font-num); font-size: 11px; font-weight: 500; }
-    .g-lane { fill: var(--muted); font-family: var(--font); font-size: 11.5px; font-weight: 600; }
-    .g-paddle { stroke: var(--walnut); fill: none; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
-    .g-band-t { font-family: var(--font-num); font-size: 12px; font-weight: 700; fill: var(--ink); }
-    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); padding: 2px 8px 0; }
-    .legend i { display: inline-block; width: 14px; height: 9px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
-
-    /* ---------- Fix ---------- */
-    .sym-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-    .sym { text-align: left; padding: 11px 12px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--line); min-height: 62px; }
-    .sym b { display: block; font-size: 15px; }
-    .sym span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
-    .sym[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-    .sym:last-child:nth-child(odd) { grid-column: span 2; }
-    .fix-steps { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .fix-step { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 10px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--line); }
-    .fix-step .n { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-num); font-weight: 700; background: var(--sunk); color: var(--ink-2); }
-    .fix-step.done { opacity: 0.55; }
-    .fix-step.done .n { background: var(--go); color: #fff; }
-    .fix-step.next { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-    .fix-step b { display: block; font-size: 15px; }
-    .fix-step span { display: block; font-size: 13px; color: var(--muted); margin-top: 1px; }
-    .fix-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* ---------- Bags ---------- */
-    .field span { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
-    .field-input { background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-sm); height: 44px; padding: 0 12px; font-size: 16px; width: 100%; }
-    .fields { display: grid; gap: 10px; }
-    .bag { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; }
-    .bag + .bag { border-top: 1px solid var(--line); }
-    .bag-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: 1px; }
-    .bag-name { font-weight: 700; font-size: 15px; }
-    .bag-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .bag-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .empty { font-size: 14px; color: var(--muted); padding: 6px 0; }
-
-    /* ---------- Floating start + bottom nav ---------- */
-    .pull {
-      position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
-      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 12px);
-      display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 26px 0 20px; border-radius: 999px;
-      background: var(--ink); color: var(--bg); font-size: 17px; font-weight: 700;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28), 0 0 0 4px color-mix(in oklab, var(--roast) 45%, transparent);
-    }
-    .pull svg { width: 20px; height: 20px; }
-    .nav { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px);
-      background: color-mix(in oklab, var(--surface) 86%, transparent); -webkit-backdrop-filter: saturate(160%) blur(16px); backdrop-filter: saturate(160%) blur(16px); border-top: 1px solid var(--line); }
-    .nav-inner { max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); height: var(--nav-h); }
-    .nav-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
-    .nav-tab svg { width: 24px; height: 24px; }
-    .nav-tab[aria-current="page"] { color: var(--ink); }
-    .nav-tab[aria-current="page"] svg { color: var(--walnut); }
-    .tab-panel { display: none; flex-direction: column; gap: 12px; }
-    .tab-panel.active { display: flex; }
-
-    /* ---------- Bottom sheets (native dialog) ---------- */
-    dialog.sheet {
-      position: fixed; inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 640px; max-height: 88vh;
-      border: 0; border-radius: 22px 22px 0 0; padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 18px);
-      background: var(--surface); color: var(--ink); box-shadow: 0 -10px 40px rgba(0,0,0,0.25); overflow-y: auto;
-    }
-    dialog.sheet[open] { animation: sheetIn .24s cubic-bezier(.2,.8,.2,1); }
-    dialog.sheet::backdrop { background: rgba(0,0,0,0.38); }
-    @keyframes sheetIn { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
-    .grab { width: 38px; height: 5px; border-radius: 999px; background: var(--line); margin: 2px auto 12px; }
-    .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .sheet-head h2 { font-size: 18px; font-weight: 700; }
-    .steppers { display: grid; gap: 8px; }
-    .stepper { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--line); }
-    .stepper-k { font-size: 13px; color: var(--muted); }
-    .stepper-v { font-family: var(--font-num); font-size: 22px; font-weight: 700; display: block; line-height: 1.1; }
-    .stepper-v small { font-size: 14px; color: var(--muted); font-weight: 600; }
-    .stepper .ag-step { background: var(--sunk); }
-    .calib { display: grid; grid-template-columns: 56px 1fr 72px; gap: 10px; align-items: center; padding: 6px 0; }
-    .calib b { font-family: var(--font-num); font-size: 16px; }
-    .calib output { font-family: var(--font-num); font-weight: 700; text-align: right; color: var(--ink-2); }
-    .info-row { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 8px 0; font-size: 14.5px; }
-    .info-row + .info-row { border-top: 1px solid var(--line); }
-    .info-row span { font-size: 12.5px; font-weight: 700; color: var(--muted); padding-top: 2px; }
-    .link { color: var(--walnut); font-weight: 600; text-decoration: none; }
-
-    /* ---------- Toast ---------- */
-    .toast { position: fixed; z-index: 80; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 80px); transform: translate(-50%, 12px);
-      background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    /* ---------- Live shot ---------- */
-    .live { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px calc(env(safe-area-inset-bottom, 0px) + 18px); overflow-y: auto; }
-    .live > * { flex-shrink: 0; }
-    .live-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .live-top b { display: block; font-size: 17px; }
-    .live-top .sub { display: block; }
-    .live-clock { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: clamp(92px, 28vw, 160px); line-height: 0.9; letter-spacing: -0.03em; margin: 16px 0 4px; }
-    .live-clock small { font-size: 0.26em; color: var(--muted); font-weight: 600; letter-spacing: 0; margin-left: 6px; }
-    .live-bar { display: flex; gap: 3px; height: 12px; margin: 12px 0 4px; }
-    .live-seg { position: relative; border-radius: 4px; background: var(--sunk); overflow: hidden; }
-    .live-seg i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); }
-    .live-step { margin-top: 16px; padding: 16px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: inset 6px 0 0 var(--c, var(--roast)); padding-left: 20px; }
-    .lv-tag { font-size: 14px; font-weight: 700; color: var(--ink-2); }
-    .lv-main { display: grid; grid-template-columns: 118px 1fr; gap: 14px; align-items: center; margin-top: 10px; }
-    .lv-dial { width: 118px; height: auto; }
-    .lv-action { font-size: 21px; line-height: 1.3; font-weight: 600; }
-    .lv-cue { margin-top: 8px; font-size: 17px; font-weight: 700; color: var(--warn); }
-    .live-end { margin-top: 16px; padding: 18px; border-radius: var(--r-lg); background: color-mix(in oklab, var(--go) 14%, transparent); border: 1px solid color-mix(in oklab, var(--go) 45%, transparent); text-align: center; }
-    .live-end > b { display: block; font-family: var(--font-num); font-size: 46px; color: var(--go); line-height: 1.1; }
-    .taste-q { margin-top: 12px; font-weight: 700; }
-    .taste { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-    .taste .chip { height: 40px; font-size: 14.5px; }
-    .taste .chip.good { background: var(--go); color: #fff; border-color: var(--go); }
-    .live-spacer { flex: 1 1 auto; min-height: 18px; }
-    .live-next { height: 76px; width: 100%; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 22px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
-    .live-next.stop { background: var(--go); color: #fff; }
-
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-    @media (max-width: 360px) { .tile b { font-size: 14px; } .ro-v { font-size: 28px; } .lv-main { grid-template-columns: 96px 1fr; } .lv-dial { width: 96px; } }
-  </style>
+  <script>
+    try {
+      const t = localStorage.getItem("bianca.v7.theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
         <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-          <path d="M5 25 A12 12 0 0 1 29 25" fill="none" style="stroke:var(--line)" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M5 25 A12 12 0 0 1 18.2 13.06" fill="none" style="stroke:var(--roast)" stroke-width="3.5" stroke-linecap="round"/>
-          <line x1="17" y1="25" x2="18.6" y2="10" style="stroke:var(--walnut)" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="17" cy="25" r="2.6" style="fill:var(--ink)"/>
+          <path class="brand-arc-bg" d="M5 25 A12 12 0 0 1 29 25" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+          <path class="brand-arc-fg" d="M5 25 A12 12 0 0 1 18.2 13.06" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+          <line class="brand-needle" x1="17" y1="25" x2="18.6" y2="10" stroke-width="4" stroke-linecap="round"/>
+          <circle class="brand-hub" cx="17" cy="25" r="2.6"/>
         </svg>
         <div><h1>Bianca × Canopy</h1><p>Shot profiler</p></div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn on" id="soundBtn" aria-pressed="true" aria-label="Chimes during the shot">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <button type="button" class="icon-btn on" id="soundBtn" aria-pressed="true" aria-label="Chimes during the shot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         </button>
-        <button class="icon-btn" id="setupBtn" aria-label="Setup">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        <button type="button" class="icon-btn" id="setupBtn" aria-label="Setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- ============ BREW ============ -->
-    <main class="tab-panel active" id="tab-brew">
-      <section class="card" aria-label="Coffee">
-        <div class="tiles" id="seriesTiles" role="radiogroup" aria-label="Canopy series"></div>
-        <p class="pick-hint" id="pickHint">Pick your bag's colour</p>
-        <div id="coffeeMore" hidden>
-          <div class="coffee-row">
-            <div class="ag-step" role="group" aria-label="Bag AG">
-              <button class="round-btn" id="agMinus" aria-label="Darker (lower AG)">−</button>
-              <div class="ag-read"><b id="agVal">74</b><span>AG</span></div>
-              <button class="round-btn" id="agPlus" aria-label="Lighter (higher AG)">+</button>
-            </div>
-            <div class="seg" id="drinkSeg" role="radiogroup" aria-label="Drink">
-              <button class="seg-btn" role="radio" data-val="straight">Straight</button>
-              <button class="seg-btn" role="radio" data-val="milk">Milk</button>
+    <main>
+      <!-- ============ BREW ============ -->
+      <div class="tab-panel active" id="tab-brew">
+        <section class="card brew-empty" id="brewEmpty" hidden aria-label="No coffee selected">
+          <h2>No coffee selected yet</h2>
+          <p class="sub">Set your Canopy bag colour and AG once — Brew stays focused on pulling shots.</p>
+          <button type="button" class="btn primary" id="pickCoffeeBtn">Choose your coffee</button>
+        </section>
+
+        <section class="brew-coffee" id="brewCoffeeBar" hidden aria-label="Active coffee">
+          <button type="button" class="brew-bag-btn" id="changeCoffeeBtn" aria-label="Change coffee bag">
+            <span class="brew-bag-swatch" aria-hidden="true"></span>
+            <span class="brew-bag-text">
+              <b id="brewBagTitle">Red · 74 AG</b>
+              <span id="brewBagSub">Medium · Tap to change</span>
+            </span>
+          </button>
+          <div class="brew-coffee-right">
+            <div class="seg small" id="brewDrinkSeg" role="radiogroup" aria-label="Drink">
+              <button type="button" class="seg-btn" role="radio" data-val="straight">Straight</button>
+              <button type="button" class="seg-btn" role="radio" data-val="milk">Milk</button>
             </div>
           </div>
-          <div class="ag-track" aria-hidden="true"><i id="agDot"></i></div>
-          <div class="ag-track-labels" aria-hidden="true"><span id="agMinL">71</span><span id="agMaxL">77</span></div>
+        </section>
+
+        <section id="recipeSection" hidden>
+          <div class="rcards" id="recipeCards" role="radiogroup" aria-label="Recipe"></div>
+          <p class="empty-state" id="emptyState" hidden></p>
+        </section>
+
+        <section class="card plate" id="plate" hidden aria-label="Recipe">
+          <div class="plate-top">
+            <div>
+              <h2 id="pName"></h2>
+              <div class="sub" id="pSub"></div>
+            </div>
+            <div class="plate-actions">
+              <button type="button" class="chip warn" id="tweakChip" hidden>Tweaked · Reset</button>
+              <button type="button" class="btn small" id="tuneBtn">Fine-tune</button>
+              <button type="button" class="icon-btn" id="infoBtn" aria-label="About this recipe">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="readouts">
+            <div class="ro"><span class="ro-k">Boiler (LCC)</span><span class="ro-v" id="rTemp"></span><span class="ro-s" id="rTempS"></span></div>
+            <div class="ro"><span class="ro-k">Dose → yield</span><span class="ro-v" id="rYield"></span><span class="ro-s" id="rYieldS"></span></div>
+            <div class="ro"><span class="ro-k">Total time</span><span class="ro-v" id="rTime"></span><span class="ro-s" id="rTimeS">Estimate</span></div>
+          </div>
+
+          <div class="graph-wrap" id="graphWrap">
+            <svg id="graph" viewBox="0 0 360 256" role="img" aria-label="Paddle and expected pressure over time"></svg>
+            <div class="legend">
+              <span><i class="legend-paddle"></i>Paddle (%)</span>
+              <span><i class="legend-pressure"></i>Expected pressure (bar)</span>
+            </div>
+          </div>
+
+          <ol class="steps" id="stepsList"></ol>
+        </section>
+      </div>
+
+      <!-- ============ COFFEE ============ -->
+      <section class="tab-panel" id="tab-coffee" aria-label="Coffee bag">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Current coffee</h2>
+              <p class="sub">Set once per bag — stays locked in while you brew.</p>
+            </div>
+          </div>
+          <div class="tiles" id="seriesTiles" role="radiogroup" aria-label="Canopy series"></div>
+          <p class="pick-hint" id="pickHint">Pick your bag's colour</p>
+          <div id="coffeeMore" hidden>
+            <div class="coffee-row">
+              <div class="ag-step" role="group" aria-label="Bag AG">
+                <button type="button" class="round-btn" id="agMinus" aria-label="Darker (lower AG)">−</button>
+                <div class="ag-read"><b id="agVal">74</b><span>AG</span></div>
+                <button type="button" class="round-btn" id="agPlus" aria-label="Lighter (higher AG)">+</button>
+              </div>
+              <div class="seg" id="drinkSeg" role="radiogroup" aria-label="Drink">
+                <button type="button" class="seg-btn" role="radio" data-val="straight">Straight</button>
+                <button type="button" class="seg-btn" role="radio" data-val="milk">Milk</button>
+              </div>
+            </div>
+            <div class="ag-slider-wrap">
+              <input type="range" class="ag-range" id="agRange" min="71" max="77" step="1" value="74" aria-label="Bag AG value" />
+              <div class="ag-track-labels" aria-hidden="true"><span id="agMinL">71 darker</span><span id="agMaxL">lighter 77</span></div>
+            </div>
+            <div class="coffee-ready" id="coffeeReady">
+              <span class="sheet-label">Choose a recipe</span>
+              <div class="rcards" id="coffeeRecipeCards" role="radiogroup" aria-label="Recipe"></div>
+              <p class="empty-state" id="coffeeEmptyState" hidden></p>
+              <button type="button" class="btn primary block" id="goBrewBtn">Go to Brew</button>
+            </div>
+          </div>
         </div>
-      </section>
-
-      <section id="recipeSection" hidden>
-        <div class="rcards" id="recipeCards" role="radiogroup" aria-label="Recipe"></div>
-        <p class="empty-state" id="emptyState" hidden></p>
-      </section>
-
-      <section class="card plate" id="plate" hidden aria-label="Recipe">
-        <div class="plate-top">
+        <div class="card coffee-tip">
           <div>
-            <h2 id="pName"></h2>
-            <div class="sub" id="pSub"></div>
+            <h2>Switching between bags?</h2>
+            <p class="sub">Load a saved dial-in with its tweaks and notes in one tap.</p>
           </div>
-          <div class="plate-actions">
-            <button class="chip warn" id="tweakChip" hidden>Tweaked · Reset</button>
-            <button class="icon-btn" id="infoBtn" aria-label="About this recipe">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
-            </button>
+          <button type="button" class="btn small" id="openBagsBtn">Bags</button>
+        </div>
+      </section>
+
+      <!-- ============ FIX ============ -->
+      <section class="tab-panel" id="tab-fix" aria-label="Fix shot">
+        <div class="card">
+          <h2>How did it taste?</h2>
+          <p class="sub fix-sub" id="fixFor"></p>
+          <div class="sym-grid" id="symGrid" role="radiogroup" aria-label="Taste"></div>
+          <ol class="fix-steps" id="fixSteps"></ol>
+          <div class="fix-actions" id="fixActions" hidden>
+            <button type="button" class="btn primary" id="fixApply"></button>
+            <button type="button" class="btn" id="fixReset">Reset tweaks</button>
           </div>
         </div>
-        <div class="readouts">
-          <div class="ro"><span class="ro-k">Boiler (LCC)</span><span class="ro-v" id="rTemp"></span><span class="ro-s" id="rTempS"></span></div>
-          <div class="ro"><span class="ro-k">Dose → yield</span><span class="ro-v" id="rYield"></span><span class="ro-s" id="rYieldS"></span></div>
-          <div class="ro" style="border-bottom:0"><span class="ro-k">Total time</span><span class="ro-v" id="rTime"></span><span class="ro-s" id="rTimeS">Estimate</span></div>
-          <div class="ro" style="border-bottom:0"><span class="ro-k">Key move</span><span class="ro-v text" id="rKey"></span><span class="ro-s" id="rKeyS"></span></div>
+      </section>
+
+      <!-- ============ BAGS ============ -->
+      <section class="tab-panel" id="tab-bags" aria-label="Saved bags">
+        <div class="card">
+          <div class="card-head"><h2>Save this dial-in</h2><span class="sub" id="saveSummary"></span></div>
+          <form class="fields" id="bagForm">
+            <label class="field"><span>Bag name</span><input type="text" class="field-input" id="bagName" placeholder="Ethiopia Yirgacheffe" autocomplete="off" /></label>
+            <label class="field"><span>Notes</span><input type="text" class="field-input" id="bagNotes" placeholder="Grind 12 on the Libra, juicy" autocomplete="off" /></label>
+            <button type="submit" class="btn primary block" id="bagSave">Save bag</button>
+          </form>
         </div>
-        <div class="plate-bar" style="border-top:1px solid var(--line)">
-          <div class="seg small" id="viewSeg" role="radiogroup" aria-label="View">
-            <button class="seg-btn" role="radio" data-val="steps">Steps</button>
-            <button class="seg-btn" role="radio" data-val="graph">Graph</button>
+        <div class="card">
+          <div class="card-head">
+            <h2>Saved bags</h2>
+            <div class="head-actions">
+              <button type="button" class="btn small" id="exportBtn">Export</button>
+              <button type="button" class="btn small" id="importBtn">Import</button>
+              <input type="file" id="importFile" accept="application/json,.json" hidden />
+            </div>
           </div>
-          <button class="btn small" id="tuneBtn">Fine-tune</button>
-        </div>
-        <ol class="steps" id="stepsList"></ol>
-        <div class="graph-wrap" id="graphWrap" hidden>
-          <svg id="graph" viewBox="0 0 360 250" role="img" aria-label="Paddle and expected pressure over time"></svg>
-          <div class="legend"><span><i style="background:var(--walnut)"></i>Paddle you set</span><span><i style="background:var(--roast-soft);border:1px solid var(--roast-ink)"></i>Pressure you can expect</span></div>
+          <div id="bagList"></div>
         </div>
       </section>
     </main>
-
-    <!-- ============ FIX ============ -->
-    <section class="tab-panel" id="tab-fix">
-      <div class="card">
-        <h2>How did it taste?</h2>
-        <p class="sub" id="fixFor" style="margin-top:2px"></p>
-        <div class="sym-grid" id="symGrid" role="radiogroup" aria-label="Taste"></div>
-        <ol class="fix-steps" id="fixSteps"></ol>
-        <div class="fix-actions" id="fixActions" hidden>
-          <button class="btn primary" id="fixApply"></button>
-          <button class="btn" id="fixReset">Reset tweaks</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ BAGS ============ -->
-    <section class="tab-panel" id="tab-bags">
-      <div class="card">
-        <div class="card-head"><h2>Save this dial-in</h2><span class="sub" id="saveSummary"></span></div>
-        <div class="fields">
-          <label class="field"><span>Bag name</span><input type="text" class="field-input" id="bagName" placeholder="Ethiopia Yirgacheffe" autocomplete="off" /></label>
-          <label class="field"><span>Notes</span><input type="text" class="field-input" id="bagNotes" placeholder="Grind 12 on the Libra, juicy" autocomplete="off" /></label>
-          <button class="btn primary block" id="bagSave">Save bag</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <h2>Saved bags</h2>
-          <div style="display:flex;gap:6px">
-            <button class="btn small" id="exportBtn">Export</button>
-            <button class="btn small" id="importBtn">Import</button>
-            <input type="file" id="importFile" accept="application/json,.json" hidden />
-          </div>
-        </div>
-        <div id="bagList"></div>
-      </div>
-    </section>
   </div>
 
-  <button class="pull" id="startBtn" hidden>
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+  <button type="button" class="pull" id="startBtn" hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
     Start shot
   </button>
 
   <nav class="nav" aria-label="Sections">
     <div class="nav-inner">
-      <button class="nav-tab" data-tab="brew" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16c2-6 4-9 6-9s3 4 5 4 3-3 5-5"/></svg>Brew
+      <button type="button" class="nav-tab" data-tab="brew" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16c2-6 4-9 6-9s3 4 5 4 3-3 5-5"/></svg>Brew
       </button>
-      <button class="nav-tab" data-tab="fix">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Fix
+      <button type="button" class="nav-tab" data-tab="coffee">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>Coffee
       </button>
-      <button class="nav-tab" data-tab="bags">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(30 12 12)"/><path d="M9 5.5c3 3 3 9 6 13"/></svg>Bags
+      <button type="button" class="nav-tab" data-tab="fix">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Fix
+      </button>
+      <button type="button" class="nav-tab" data-tab="bags">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(30 12 12)"/><path d="M9 5.5c3 3 3 9 6 13"/></svg>Bags
       </button>
     </div>
   </nav>
 
   <!-- Fine-tune sheet -->
   <dialog class="sheet" id="tuneSheet" aria-label="Fine-tune">
-    <div class="grab"></div>
-    <div class="sheet-head"><h2>Fine-tune</h2><button class="btn small" data-close>Done</button></div>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2>Fine-tune</h2><button type="button" class="btn small" data-close>Done</button></div>
     <div class="steppers">
-      <div class="stepper"><div><span class="stepper-k">Boiler temperature</span><span class="stepper-v" id="tTemp"></span></div>
-        <div class="ag-step"><button class="round-btn" data-tw="temp" data-d="-1" aria-label="1 degree cooler">−</button><button class="round-btn" data-tw="temp" data-d="1" aria-label="1 degree hotter">+</button></div></div>
-      <div class="stepper"><div><span class="stepper-k">Yield</span><span class="stepper-v" id="tRatio"></span></div>
-        <div class="ag-step"><button class="round-btn" data-tw="ratio" data-d="-0.1" aria-label="Shorter yield">−</button><button class="round-btn" data-tw="ratio" data-d="0.1" aria-label="Longer yield">+</button></div></div>
-      <div class="stepper"><div><span class="stepper-k">Dose (all recipes)</span><span class="stepper-v" id="tDose"></span></div>
-        <div class="ag-step"><button class="round-btn" data-tw="dose" data-d="-0.5" aria-label="Half a gram less">−</button><button class="round-btn" data-tw="dose" data-d="0.5" aria-label="Half a gram more">+</button></div></div>
+      <div class="stepper">
+        <div><span class="stepper-k">Boiler temperature</span><span class="stepper-v" id="tTemp"></span></div>
+        <div class="ag-step">
+          <button type="button" class="round-btn" data-tw="temp" data-d="-1" aria-label="1 degree cooler">−</button>
+          <button type="button" class="round-btn" data-tw="temp" data-d="1" aria-label="1 degree hotter">+</button>
+        </div>
+      </div>
+      <div class="stepper">
+        <div><span class="stepper-k">Yield</span><span class="stepper-v" id="tRatio"></span></div>
+        <div class="ag-step">
+          <button type="button" class="round-btn" data-tw="ratio" data-d="-0.1" aria-label="Shorter yield">−</button>
+          <button type="button" class="round-btn" data-tw="ratio" data-d="0.1" aria-label="Longer yield">+</button>
+        </div>
+      </div>
+      <div class="stepper">
+        <div><span class="stepper-k">Dose (all recipes)</span><span class="stepper-v" id="tDose"></span></div>
+        <div class="ag-step">
+          <button type="button" class="round-btn" data-tw="dose" data-d="-0.5" aria-label="Half a gram less">−</button>
+          <button type="button" class="round-btn" data-tw="dose" data-d="0.5" aria-label="Half a gram more">+</button>
+        </div>
+      </div>
     </div>
-    <button class="btn block" id="tuneReset" style="margin-top:12px">Reset temperature and yield</button>
+    <button type="button" class="btn block sheet-reset" id="tuneReset">Reset temperature and yield</button>
   </dialog>
 
   <!-- Setup sheet -->
   <dialog class="sheet" id="setupSheet" aria-label="Setup">
-    <div class="grab"></div>
-    <div class="sheet-head"><h2>Paddle calibration</h2><button class="btn small" data-close>Done</button></div>
-    <p class="sub">No portafilter. Run the group into a cup on the scale for 10 s at each paddle position and enter the grams.</p>
-    <div id="calibRows" style="margin:10px 0 6px"></div>
-    <button class="btn block" id="calibReset">Use defaults (6.5 g/s at 100%)</button>
-    <p class="sub" style="margin-top:16px"><a class="link" href="knowledge.md" target="_blank" rel="noopener">Knowledge base</a> · v7</p>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2>Setup</h2><button type="button" class="btn small" data-close>Done</button></div>
+
+    <span class="sheet-label">Appearance</span>
+    <div class="seg small" id="themeSeg" role="radiogroup" aria-label="Appearance">
+      <button type="button" class="seg-btn" role="radio" data-val="auto">Auto</button>
+      <button type="button" class="seg-btn" role="radio" data-val="light">Light</button>
+      <button type="button" class="seg-btn" role="radio" data-val="dark">Dark</button>
+    </div>
+
+    <div class="sheet-section">
+      <span class="sheet-label">Paddle calibration</span>
+      <p class="sub">No portafilter. Run the group into a cup on the scale for 10 s at each paddle position and enter the grams.</p>
+      <div class="calib-timer">
+        <div>
+          <span class="sub">10 s test timer</span>
+          <div class="calib-timer-val" id="calibTimerVal">10.0 s</div>
+        </div>
+        <button type="button" class="btn small" id="calibTimerBtn">Start 10 s</button>
+      </div>
+      <div id="calibRows" class="calib-rows"></div>
+      <button type="button" class="btn block" id="calibReset">Use defaults (6.7 g/s at 100%)</button>
+    </div>
+
+    <p class="sub sheet-foot"><a class="link" href="knowledge.md" target="_blank" rel="noopener">Knowledge base</a> · v7.3</p>
   </dialog>
 
   <!-- Recipe info sheet -->
   <dialog class="sheet" id="infoSheet" aria-label="About this recipe">
-    <div class="grab"></div>
-    <div class="sheet-head"><h2 id="iName"></h2><button class="btn small" data-close>Done</button></div>
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="iName"></h2><button type="button" class="btn small" data-close>Done</button></div>
     <div class="info-row"><span>Tastes</span><p id="iTaste"></p></div>
     <div class="info-row"><span>How</span><p id="iHow"></p></div>
     <div class="info-row"><span>Watch</span><p id="iWatch"></p></div>
     <div class="info-row"><span>Grind</span><p id="iGrind"></p></div>
   </dialog>
 
-  <!-- Live shot -->
-  <div class="live" id="live" hidden role="dialog" aria-modal="true" aria-label="Live shot">
-    <div class="live-top">
-      <div><b id="lvName"></b><span class="sub" id="lvTarget"></span></div>
-      <button class="btn small" id="lvClose">Close</button>
-    </div>
-    <div class="live-clock" id="lvClock">0.0</div>
-    <div class="live-bar" id="lvBar"></div>
-    <div class="live-step" id="lvStep">
-      <div class="lv-tag" id="lvTag"></div>
-      <div class="lv-main">
-        <svg class="lv-dial" viewBox="0 0 130 92" aria-hidden="true">
-          <path d="M 22.5 69.4 A 44 44 0 1 1 107.5 69.4" fill="none" style="stroke:var(--line)" stroke-width="9" stroke-linecap="round" />
-          <path id="dialArc" d="" fill="none" style="stroke:var(--roast)" stroke-width="5" stroke-linecap="round" />
-          <g id="dialNeedle" transform="translate(65,58) rotate(-105)">
-            <line x1="0" y1="0" x2="0" y2="-34" style="stroke:var(--muted)" stroke-width="3" stroke-linecap="round" />
-            <rect x="-6" y="-46" width="12" height="24" rx="6" fill="#9a5b2f" stroke="#c98e5f" stroke-width="1" />
-          </g>
-          <circle cx="65" cy="58" r="7" style="fill:var(--surface);stroke:var(--muted)" stroke-width="2" />
-          <text id="dialPct" x="65" y="88" text-anchor="middle" style="fill:var(--ink)" font-size="15" font-weight="700" font-family="Barlow Semi Condensed, sans-serif">100%</text>
-        </svg>
-        <div><div class="lv-action" id="lvAction"></div><div class="lv-cue" id="lvCue"></div></div>
+  <!-- Live shot (native modal dialog) -->
+  <dialog class="live" id="live" aria-label="Live shot">
+    <div class="live-inner">
+      <div class="live-top">
+        <div><b id="lvName"></b><span class="sub" id="lvTarget"></span></div>
+        <div class="live-top-actions">
+          <button type="button" class="btn small" id="lvBack">Restart</button>
+          <button type="button" class="btn small" id="lvClose">Close</button>
+        </div>
       </div>
-    </div>
-    <div class="live-end" id="lvEnd" hidden>
-      <span class="sub">Stop the shot at</span>
-      <b id="lvEndG"></b>
-      <div class="taste-q">How was it?</div>
-      <div class="taste" id="lvTaste">
-        <button class="chip good" data-sym="good">Good</button>
-        <button class="chip" data-sym="sour">Sour</button>
-        <button class="chip" data-sym="bitter">Bitter</button>
-        <button class="chip" data-sym="mixed">Sour and bitter</button>
-        <button class="chip" data-sym="thin">Thin</button>
+      <div class="live-clock" id="lvClock"><span id="lvClockNum">0.0</span><small id="lvClockEst"></small></div>
+      <div class="live-bar" id="lvBar" aria-hidden="true"></div>
+      <div class="live-step" id="lvStep">
+        <div class="lv-tag" id="lvTag"></div>
+        <div class="lv-main">
+          <svg class="lv-dial" viewBox="0 0 130 92" aria-hidden="true">
+            <path class="dial-track" d="M 22.5 69.4 A 44 44 0 1 1 107.5 69.4" fill="none" stroke-width="9" stroke-linecap="round" />
+            <path id="dialGhost" class="dial-ghost" d="" fill="none" stroke-width="5" stroke-linecap="round" />
+            <path id="dialArc" class="dial-arc" d="" fill="none" stroke-width="5" stroke-linecap="round" />
+            <g id="dialNeedle" transform="translate(65,58) rotate(-105)">
+              <line class="dial-stem" x1="0" y1="0" x2="0" y2="-34" stroke-width="3" stroke-linecap="round" />
+              <rect class="dial-handle" x="-6" y="-46" width="12" height="24" rx="6" stroke-width="1" />
+            </g>
+            <circle class="dial-hub" cx="65" cy="58" r="7" stroke-width="2" />
+            <text id="dialPct" class="dial-pct" x="65" y="88" text-anchor="middle">100%</text>
+          </svg>
+          <div>
+            <div class="lv-action" id="lvAction" aria-live="polite" aria-atomic="true"></div>
+            <div class="lv-cue" id="lvCue"></div>
+          </div>
+        </div>
+        <div class="lv-next-up" id="lvNextUp"></div>
       </div>
+      <div class="live-end" id="lvEnd" hidden>
+        <span class="sub">Shot complete</span>
+        <b id="lvEndTime"></b>
+        <span class="sub" id="lvEndMeta"></span>
+        <div class="taste-q">How was it?</div>
+        <div class="taste" id="lvTaste">
+          <button type="button" class="chip good" data-sym="good">Good</button>
+          <button type="button" class="chip" data-sym="sour">Sour</button>
+          <button type="button" class="chip" data-sym="bitter">Bitter</button>
+          <button type="button" class="chip" data-sym="mixed">Sour and bitter</button>
+          <button type="button" class="chip" data-sym="thin">Thin</button>
+        </div>
+        <div class="live-end-actions">
+          <button type="button" class="btn small" id="lvAgain">Pull again</button>
+        </div>
+      </div>
+      <div class="live-spacer"></div>
+      <button type="button" class="live-next" id="lvNext">Next</button>
     </div>
-    <div class="live-spacer"></div>
-    <button class="live-next" id="lvNext">Next</button>
-  </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="recipes.js"></script>
   <script src="app.js"></script>
   <script>
-    // Offline support: works over HTTPS (GitHub Pages), not from file://
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }

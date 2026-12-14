@@ -317,7 +317,7 @@ Removed from v6, and why:
 
 ### 5.2 Recipe specs
 
-Paddle positions marked ≈ g/s are converted through the paddle calibration. With the defaults: 2 g/s ≈ 25%, 2.5 g/s ≈ 35%, 3 g/s ≈ 45%, 4 g/s ≈ 60%.
+Paddle positions marked ≈ g/s are converted through the paddle calibration. With the current measured defaults (100% = 6.7, 75% = 4.0, 50% = 3.5, 25% = 2.2 g/s): 2 g/s ≈ 25%, 2.5 g/s ≈ 30%, 3 g/s ≈ 40%, 4 g/s ≈ 75%.
 
 #### Spring lever
 

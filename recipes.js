@@ -1,5 +1,5 @@
 /* =========================================================================
-   Bianca × Canopy — recipe engine (v7)
+   Bianca × Canopy — recipe engine (v7.3)
    Pure data and functions, no DOM. The reasoning behind every number is in
    knowledge.md; keep the two in sync.
    ========================================================================= */
@@ -12,7 +12,6 @@
   const round5 = v => Math.round(v / 5) * 5;
 
   /* ---------- Canopy series: each colour is a RANGE of Canopy AG ---------- */
-  // Confirmed against real Canopy bags. Canopy's own scale, not commercial Agtron.
   const SERIES = [
     { id: "purple", name: "Purple", min: 67, max: 70, color: "#a855f7", roast: "Medium-dark" },
     { id: "red",    name: "Red",    min: 71, max: 77, color: "#ef4444", roast: "Medium" },
@@ -23,14 +22,12 @@
   const seriesById = id => SERIES.find(s => s.id === id) || null;
   const seriesForAg = ag => SERIES.find(s => ag >= s.min && ag <= s.max) || (ag < AG_MIN ? SERIES[0] : SERIES[SERIES.length - 1]);
   const defaultAg = s => Math.round((s.min + s.max) / 2);
-  // 0 = darkest end of the series, 1 = lightest end
   const posInSeries = (s, ag) => (s.max === s.min ? 0.5 : clamp((ag - s.min) / (s.max - s.min), 0, 1));
 
   /* ---------- Paddle → flow (water debit, g/s with no portafilter) ---------- */
-  // Defaults: Lance Hedrick's Bianca (OPV 9 bar): 100% ≈ 6.5, 50% ≈ 3.2, between half and off just under 2.
-  // 75% is interpolated. Machines set to 10+ bar flow a little more: measure yours in Setup.
+  // Measured water debit on this Bianca: 100% = 6.7, 75% = 4.0, 50% = 3.5, 25% = 2.2 g/s.
   const CALIB_POINTS = [100, 75, 50, 25];
-  const DEFAULT_CALIB = { 100: 6.5, 75: 4.9, 50: 3.2, 25: 1.9 };
+  const DEFAULT_CALIB = { 100: 6.7, 75: 4.0, 50: 3.5, 25: 2.2 };
 
   function sanitizeCalib(c) {
     const out = {};
@@ -41,7 +38,6 @@
     return out;
   }
 
-  // Monotonic curve: 0% → 0 g/s, then the four measured points.
   function curve(calib) {
     const c = sanitizeCalib(calib);
     const pts = [[0, 0], [25, c[25]], [50, c[50]], [75, c[75]], [100, c[100]]];
@@ -57,7 +53,6 @@
     }
     return pts[pts.length - 1][1];
   }
-  // Paddle % that gives a target flow, rounded to 5 %.
   function paddleForFlow(gps, calib) {
     const pts = curve(calib);
     if (gps >= pts[pts.length - 1][1]) return 100;
@@ -71,10 +66,6 @@
   /* ---------- Phase colours ---------- */
   const C = { fill: "#38bdf8", soak: "#818cf8", bloom: "#6366f1", ramp: "#22c55e", hold: "#14b8a6", taper: "#f59e0b" };
 
-  /* ---------- Step helpers ----------
-     trigger.type: "tap" (you tap Next on a cue), "time" (auto after N s), "stop" (cut the shot)
-     paddle: [start %, end %] for the graph and the live dial (end = target)
-     bar: [[lo, hi] at start, [lo, hi] at end] — an expected band, not a target   */
   const fill = (cue, label, bar, est = 3) => ({
     key: "fill", title: "Fill", color: C.fill, est,
     action: "Paddle fully open, lift the lever",
@@ -92,13 +83,12 @@
       watch: "Darker coffee holds the puck together better, so grind a touch coarser than you expect.",
       fit: {
         straight: { purple: "best", red: "best" },
-        milk: { purple: "best", red: "best", orange: "ok" }
+        milk: { purple: "best", red: "best", orange: "best" }
       },
       temp: (s, t) => s === "purple" ? lerp(87, 89, t) : s === "red" ? lerp(90, 92, t) : lerp(92, 93, t),
       ratio: (s, t, drink) => drink === "milk"
         ? (s === "purple" ? 1.6 : s === "red" ? 1.7 : 1.8)
         : (s === "purple" ? lerp(1.8, 2.0, t) : lerp(2.0, 2.2, t)),
-      keyMove: ctx => ctx.s.id === "purple" ? ["Soak ~1 bar", "For 12 s"] : ["Soak ~1 bar", "Until drops"],
       steps: ctx => {
         const long = ctx.s.id === "purple";
         const k = ctx.ratio / 2;
@@ -130,15 +120,54 @@
       }
     },
 
+    gentle: {
+      id: "gentle", name: "Gentle flow", emphasis: "Smooth, forgiving, low-bitter",
+      grind: "Medium-fine",
+      how: "Fast fill to ~1.5 bar, brief pressurized soak, then steady ~2 g/s flow capping around 6 bar.",
+      watch: "Lower peak pressure softens roast harshness and boosts syrupy body for straight shots or milk.",
+      fit: {
+        straight: { purple: "ok" },
+        milk: { purple: "ok", red: "ok" }
+      },
+      temp: (s, t) => s === "purple" ? lerp(88, 89, t) : lerp(90.5, 91.5, t),
+      ratio: (s, t, drink) => drink === "milk"
+        ? (s === "purple" ? 1.6 : 1.7)
+        : lerp(1.9, 2.0, t),
+      steps: ctx => {
+        const k = ctx.ratio / 1.85;
+        return [
+          fill("Until the gauge lifts to about 1.5 bar", "Gauge at 1.5 bar", [1.2, 1.8]),
+          {
+            key: "soak", title: "Pressurized soak", color: C.soak, est: 5,
+            action: "Ease the paddle to about 20% to hold ~1.5–2 bar",
+            cue: "Short 5 s saturation",
+            trigger: { type: "time", seconds: 5 },
+            paddle: [20, 20], bar: [[1.3, 2.0], [1.5, 2.4]]
+          },
+          {
+            key: "hold", title: "Steady flow", color: ctx.s.color, est: Math.round(21 * k),
+            action: `Set the paddle to about ${ctx.pf(2)}% (≈2 g/s) and leave it`,
+            cue: `Gentle ~6 bar peak, then falls. Stop at ${ctx.yieldG} g`,
+            trigger: { type: "stop" },
+            paddle: [ctx.pf(2), ctx.pf(2)], bar: [[5, 7], [3, 5]]
+          }
+        ];
+      }
+    },
+
     adaptive: {
       id: "adaptive", name: "Adaptive", emphasis: "Balanced, sweet, clear",
       grind: "Medium-fine",
       how: "Fast fill, soak to drops, ramp over 7 s, then keep the flow you had at the peak.",
       watch: "Steer by the scale's g/s, not the gauge. Falling pressure is expected.",
-      fit: { straight: { orange: "best", red: "ok" } },
-      temp: (s, t) => s === "red" ? 92 : lerp(92, 94, t),
-      ratio: (s, t) => s === "red" ? 2.2 : lerp(2.2, 2.5, t),
-      keyMove: () => ["Hold flow", "Keep peak g/s"],
+      fit: {
+        straight: { orange: "best", red: "ok", purple: "ok" },
+        milk: { purple: "ok", red: "ok", orange: "ok" }
+      },
+      temp: (s, t) => s === "purple" ? lerp(89, 90, t) : s === "red" ? 92 : lerp(92, 94, t),
+      ratio: (s, t, drink) => drink === "milk"
+        ? (s === "purple" ? 1.7 : s === "red" ? 1.8 : 1.9)
+        : (s === "purple" ? lerp(2.0, 2.1, t) : s === "red" ? 2.2 : lerp(2.2, 2.5, t)),
       steps: ctx => {
         const k = ctx.ratio / 2.3;
         return [
@@ -173,10 +202,12 @@
       grind: "Finest of all recipes",
       how: "Fill until drops, close the paddle for 25 s, then reopen at about 3 g/s.",
       watch: "Never stop the pump to bloom. Releasing pressure unseats the puck and water bypasses it.",
-      fit: { straight: { red: "ok", orange: "ok", yellow: "ok" } },
+      fit: {
+        straight: { red: "ok", orange: "ok", yellow: "ok" },
+        milk: { orange: "ok" }
+      },
       temp: (s, t) => s === "red" ? lerp(93, 93.5, t) : s === "orange" ? lerp(93.5, 94.5, t) : lerp(94.5, 95, t),
-      ratio: (s, t) => s === "red" ? 2.1 : s === "orange" ? lerp(2.2, 2.4, t) : 2.5,
-      keyMove: () => ["Bloom 25 s", "Paddle closed"],
+      ratio: (s, t, drink) => drink === "milk" ? 1.9 : (s === "red" ? 2.1 : s === "orange" ? lerp(2.2, 2.4, t) : 2.5),
       steps: ctx => {
         const k = ctx.ratio / 2.3;
         const g70 = Math.round(ctx.yieldG * 0.7);
@@ -215,7 +246,6 @@
       fit: { straight: { yellow: "best", orange: "ok" } },
       temp: (s, t) => s === "orange" ? 88 : lerp(87, 86, t),
       ratio: (s, t) => s === "orange" ? 2.5 : lerp(2.6, 3.0, t),
-      keyMove: () => ["Full flow", "Paddle 100%"],
       steps: ctx => [
         fill("Until the gauge lifts to about 1.5 bar", "Gauge at 1.5 bar", [1, 1.8]),
         {
@@ -243,7 +273,6 @@
       fit: { straight: { yellow: "ok" } },
       temp: (s, t) => lerp(94, 95, t),
       ratio: () => 5.0,
-      keyMove: ctx => [`Paddle ${ctx.pf(4)}%`, "≈4 g/s"],
       steps: ctx => [
         fill("Until the gauge lifts", "Gauge lifts", [1, 2]),
         {
@@ -256,12 +285,11 @@
       ]
     }
   };
-  const ORDER = ["lever", "adaptive", "blooming", "gusher", "allonge"];
+  const ORDER = ["lever", "gentle", "adaptive", "blooming", "gusher", "allonge"];
   const DRINKS = ["straight", "milk"];
 
-  const fitFor = (id, seriesId, drink) => (RECIPES[id].fit[drink] || {})[seriesId] || null;
+  const fitFor = (id, seriesId, drink) => (RECIPES[id] && (RECIPES[id].fit[drink] || {})[seriesId]) || null;
 
-  // Only fitting recipes, best first.
   function recipesFor(seriesId, drink) {
     return ORDER
       .map(id => ({ id, fit: fitFor(id, seriesId, drink) }))
@@ -270,7 +298,6 @@
       .map(x => ({ ...x, name: RECIPES[x.id].name, emphasis: RECIPES[x.id].emphasis }));
   }
 
-  // Series that have at least one recipe for this drink (for empty-state hints)
   const seriesWith = drink => SERIES.filter(s => recipesFor(s.id, drink).length).map(s => s.name);
 
   /* ---------- Build a full recipe for the current choices ---------- */
@@ -299,12 +326,11 @@
       id, name: r.name, emphasis: r.emphasis, grind: r.grind, how: r.how, watch: r.watch,
       fit: fitFor(id, s.id, o.drink), seriesId: s.id, seriesName: s.name, color: s.color,
       ag, drink: o.drink, dose, temp, ratio, yieldG,
-      estTotal: Math.round(at), keyMove: r.keyMove(ctx), steps
+      estTotal: Math.round(at), steps
     };
   }
 
-  /* ---------- Taste fixes: one change per shot, recipe-aware ----------
-     delta: { ratio | temp | dose } changes the recipe; null = a grind or technique change */
+  /* ---------- Taste fixes: one change per shot, recipe-aware ---------- */
   const SYMPTOMS = [
     { id: "sour", label: "Sour", hint: "Sharp, salty, short" },
     { id: "bitter", label: "Bitter", hint: "Dry, ashy, harsh" },
@@ -314,7 +340,7 @@
   ];
 
   function fixesFor(sym, id) {
-    const profiled = id === "lever" || id === "adaptive" || id === "blooming";
+    const profiled = id === "lever" || id === "gentle" || id === "adaptive" || id === "blooming";
     const fast = id === "gusher" || id === "allonge";
     const list = {
       sour: [
